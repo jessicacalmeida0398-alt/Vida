@@ -1,10 +1,10 @@
 'use strict';
 const FASES=[
  {n:1,nome:'Começar',de:'2027-01-04',ids:['dev','gastos','treino'],txt:'Devocional, apontar gastos e treinar se der'},
- {n:2,nome:'Rotina',de:'2027-01-25',ids:['s3','s4','s0'],txt:'Horas de sono e água; os primeiros estudos'},
- {n:3,nome:'Crescer',de:'2027-03-01',ids:['skin','linhas','eu'],txt:'Cuidar de mim; mais temas de estudo'}];
+ {n:2,nome:'Rotina',de:'2027-01-25',ids:['s3','s4','s0','pont','msg','skin','cabelo'],txt:'Horários, pontualidade, mensagens, pele, cabelo e os primeiros estudos'},
+ {n:3,nome:'Crescer',de:'2027-03-01',ids:['linhas','eu'],txt:'Tempo para mim; mais temas de estudo e negócios'}];
 const ESTUDO={2:{1:null,2:'ing',3:'ler',4:'ing',5:null,6:null,7:'ler'},3:{1:'din',2:'ing',3:'ler',4:'ing',5:'cur',6:'ig',7:'ler'}};
-const NOMES={ing:'Inglês',ler:'Leitura',din:'Dinheiro',cur:'Curiosidade',ig:'Instagram'};
+const NOMES={ing:'Inglês',ler:'Leitura',din:'Dinheiro',cur:'Curiosidade',ig:'Negócios'};
 const HAB={ing:'ing',ler:'ler',din:null,cur:'cur',ig:'insta'};
 function arrumar(){D.plano=Object.assign({adiar:{},estudo:{}},D.plano);
  D.agenda=D.agenda.filter(e=>!String(e.t).startsWith('Estudo 20 min'));
@@ -19,12 +19,12 @@ function passos(t){const m=mesPlano(),s=semanaMes();
  if(t==='ler')return{tema:D.lei.atual||'O teu livro',passos:['Ler 10 páginas','Guardar uma ideia que gostaste'],extra:''};
  if(t==='din')return{tema:TEMAS[m],passos:['Ler ou ouvir 10 minutos sobre o tema','Escrever 3 linhas do que percebeste'],extra:''};
  if(t==='cur')return{tema:CUR[m][s],passos:['10 minutos numa fonte fiável','Escrever 3 linhas','Contar a alguém'],extra:''};
- return{tema:m<3?IG[m][s]:IGR[Math.floor(m/3)-1],passos:['20 minutos a estudar o tema','Guardar uma ideia','Não publicar nada até ao fim de março'],extra:''}}
+ return{tema:m<3?IG[m][s]:['Clientes e vendas','Custos, preços e margens','Marketing digital','Marca','Organização'][(m-3)%5],passos:['Estudar o tema','Guardar uma ideia para os negócios'].concat(m<3?['Não publicar nada até ao fim de março']:[]),extra:''}}
 function cartaoEstudo(k){const t=estudoEm(k);
  if(!t){const prox=Array.from({length:60},(_,i)=>iso(soma(data(k),i+1))).find(estudoEm);
   return `<div class="card"><h2>Estudo</h2><div>Hoje é dia livre.</div><div class="nota">A seguir: ${NOMES[estudoEm(prox)]}, ${DIA[dow(data(prox))-1].toLowerCase()}, ${dm(prox)}.</div></div>`}
  const p=passos(t),f=D.plano.estudo[k];
- return `<div class="card"><h2>Hoje estudas · ${NOMES[t]} · 20 min</h2><b>${p.tema}</b>${p.passos.map((q,i)=>`<div>${i+1}. ${esc(q)}</div>`).join('')}${p.extra?sec('frases','Ver as frases','Desta semana',p.extra):''}<button class="${f?'on':'cheio'}" data-p="estudei" data-k="${t}">${f?'Feito ✓':'Feito'}</button></div>`}
+ return `<div class="card"><h2>Hoje estudas · ${NOMES[t]} · 25 min</h2><b>${p.tema}</b>${p.passos.map((q,i)=>`<div>${i+1}. ${esc(q)}</div>`).join('')}${p.extra?sec('frases','Ver as frases','Desta semana',p.extra):''}<button class="${f?'on':'cheio'}" data-p="estudei" data-k="${t}">${f?'Feito ✓':'Feito'}</button></div>`}
 const chipH=(h,x)=>`<button class="${x.h[h.id]?'on':''}" data-a="hab" data-id="${h.id}">${esc(h.n)}</button>`;
 function vHoje(){const k=hoje(),x=verDia(k),d=data(k),n=faseEm(k),ids=idsAte(n),antes=k<FASES[0].de;
  const meus=ids.map(i=>D.habitos.find(h=>h.id===i)).filter(Boolean),outros=D.habitos.filter(h=>!ids.includes(h.id));
@@ -52,12 +52,14 @@ function vPlano(){const k=hoje(),atual=faseEm(k);
  return cab('Para teres a noção do todo','O meu plano')+verso()+`<button class="cheio" data-a="sub" data-k="hoje">‹ Voltar ao Hoje</button>`
  +(taxa===null?'':`<div class="card"><h2>Como está a correr</h2><div class="grande">${taxa}%</div><div class="nota">Hábitos da fase nos últimos ${ult.length} dias (sem contar o treino). Perto de 80% está pronto para avançar. Menos do que isso, adia a fase seguinte: não é falhar.</div></div>`)
  +fases
- +sec('pest','O que estudo','Um tema por dia, 20 minutos',tab+'<div class="nota">Começa na fase 2.</div>')
+ +sec('pest','O que estudo','Um tema por dia, 25 minutos',tab+'<div class="nota">Começa na fase 2.</div>')
  +sec('pdia','A minha semana','Horários dia a dia',dias)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p,k=b.dataset.k,h=hoje();
  if(a==='resumo'){V.dres=!V.dres;guardar();desenhar();return scrollTo(0,0)}
  if(a==='adiar')D.plano.adiar[k]=(D.plano.adiar[k]||0)+1;
  if(a==='anular')delete D.plano.adiar[k];
+ if(a==='abrirbel'||a==='fecharbel'){V.bel=a==='abrirbel';desenhar();return scrollTo(0,0)}
+ if(a==='bel'){D.belFeito=D.belFeito||{};const f=D.belFeito[h]=D.belFeito[h]||{};f[k]=!f[k];if(k==='c')habito('cabelo',f.c);else habito('skin',!!(f.m&&f.n))}
  if(a==='paguei'){const c=D.din.cartao,x=D.din.dividas.find(q=>q.n==='Cartão de crédito'),on=!c.pagos[k];on?c.pagos[k]=1:delete c.pagos[k];if(x)x.falta=Math.max(0,Math.round((x.falta+(on?-1:1)*c.meses[k].v)*100)/100)}
  if(a==='estudei'){const on=!D.plano.estudo[h];on?D.plano.estudo[h]=1:delete D.plano.estudo[h];
   if(HAB[k])habito(HAB[k],on); if(k==='ler'){on?D.lei.sessoes[h]=1:delete D.lei.sessoes[h]}
@@ -71,9 +73,13 @@ function juntar(u){if(!D.habitos.length)return alert('Carrega primeiro os teus d
   d.fixas=d.fixas.filter(q=>q.id!==c.fixa.id).concat(c.fixa);Object.assign(d.excecoes,c.excecoes);
   const p=d.poupar.find(q=>q.id===c.usar.id);if(p&&!ja&&!d.fechados[c.usar.mes])p.saldo=Math.max(0,Math.round((p.saldo-c.usar.v)*100)/100)}
  for(const t of ['rend','fixas'])(u[t]||[]).forEach(q=>d[t]=d[t].filter(e=>e.id!==q.id).concat(q));
+ if(u.substituir)D.agenda=D.agenda.filter(e=>!(/^[au]\d+$/.test(e.id)&&e.dias));
  (u.dias||[]).forEach(q=>D.agenda.filter(e=>e.t===q.t&&e.dias).forEach(e=>e.dias=q.dias));
  (u.agenda||[]).forEach(q=>{if(!D.agenda.some(e=>e.id===q.id))D.agenda.push(q)});
- (u.habitos||[]).forEach(q=>{const h=D.habitos.find(e=>e.id===q.id);if(h)h.n=q.n});
+ (u.habitos||[]).forEach(q=>{const h=D.habitos.find(e=>e.id===q.id);if(h)h.n=q.n;else if(q.g)D.habitos.push(q)});
+ if(u.beleza)D.beleza=u.beleza;
+ (u.livros||[]).forEach(t=>{if(!D.lei.seguinte.includes(t)&&D.lei.atual!==t)D.lei.seguinte.push(t)});
+ for(const[id,v]of Object.entries(u.saldos||{})){const p=d.poupar.find(q=>q.id===id);if(p&&!d.fechados[d.inicio])p.saldo=v}
  D.upd[u.atualizar]=1;guardar();V.dmes='';ir();alert('Atualização feita. O que tinhas escrito mantém-se.')}
 function cartaoCartao(){const c=D.din.cartao;if(!c)return'';
  return `<div class="card"><h2>Pagar o cartão</h2>${Object.entries(c.meses).map(([m,q])=>`<div class="linha sep"><span style="flex:1"><b>${nomeMes(m)} · ${eur(q.v)}</b><br><span class="nota">${esc(q.txt)}</span></span><button class="${c.pagos[m]?'on':''}" data-p="paguei" data-k="${m}">${c.pagos[m]?'Pago ✓':'Paguei'}</button></div>`).join('')}<div class="nota">Falta pagar: <b>${eur(Math.max(0,c.meses&&Object.entries(c.meses).reduce((s,[m,q])=>s+(c.pagos[m]?0:q.v),0)))}</b>. Enquanto pagas, o cartão fica em casa.</div></div>`}
@@ -99,5 +105,27 @@ vDinheiro=()=>V.dres?vResumo():vDinheiroBase()
  .replace('<div class="card">',()=>'<button class="cheio" data-p="resumo">Ver o meu resumo</button><div class="card">')
  .replace('<details',()=>cartaoCartao()+'<details');
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="aba"]'))V.dres=false},true);
+const ORAR=['Obrigada: agradecer três coisas','Perdão: o que gostava de ter feito diferente','Ajuda: pedir por mim e pelo que me preocupa','Pelos outros: quem eu amo'];
+const vHojeBase=vHoje;
+vHoje=()=>vHojeBase().replace('<details data-sec="noite"',m=>sec('orar','Como orar','4 passos simples',ORAR.map((q,i)=>`<div>${i+1}. ${q}</div>`).join('')+'<div class="nota">Não há forma certa: fala como com alguém em quem confias. O Pai Nosso (Mateus 6:9-13) é um bom guia.</div>')+m);
+const COMO=[['Hoje','O que fazer hoje: o estudo, os hábitos, 3 prioridades e o dia por horas. Carrego no que fiz.'],['O meu plano','Para ver o todo: fases, o que estudo e a semana.'],['Aprender e Leitura','Os temas de estudo e os livros.'],['Dinheiro','Aponto os gastos. O resumo mostra em que pé estou.'],['Corpo','Treino, comida, sono, ciclo, saúde, pele e cabelo.'],['Ao domingo','Revejo a semana e guardo uma cópia.']];
+const vPlanoBase=vPlano;
+vPlano=()=>vPlanoBase().replace('Voltar ao Hoje</button>',m=>m+sec('como','Como funciona','A app explicada em 1 minuto',COMO.map(([a,b])=>`<div class="sep"><b>${a}</b><div>${b}</div></div>`).join('')));
+const vDinheiroPlano=vDinheiro;
+vDinheiro=()=>{const h=vDinheiroPlano();return V.dres?h:h+sec('quando','Quando atualizar','As contas são automáticas; isto é contigo',[['No próprio dia','Apontar cada gasto'],['Dia 30','Confirmar o que recebi'],['Ao pagar o cartão','Carregar em Paguei'],['Quando transferir para a poupança','Carregar em Já transferi'],['Se um valor mudar','Alterá-lo nesse mês'],['Domingo','Guardar uma cópia']].map(([a,b])=>`<div class="sep"><b>${a}</b><div>${b}</div></div>`).join(''))};
+const lista=a=>a.map((q,i)=>`<div class="linha sep"><span>${i+1}. ${esc(q)}</span></div>`).join('');
+function vBeleza(){const B=D.beleza,k=hoje(),n=dow(data(k)),f=(D.belFeito||{})[k]||{},lava=B.cabelo.dias.includes(n);
+ const bt=(c,t)=>`<button class="${f[c]?'on':'cheio'}" data-p="bel" data-k="${c}">${f[c]?'Feito ✓':t}</button>`;
+ const semana=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">${[1,2,3,4,5,6,7].map(i=>`<div class="pote" style="padding:8px 2px${i===n?';outline:2px solid #4f6344':''}">${DIA[i-1].slice(0,3)}<b style="font-size:16px">${B.cabelo.dias.includes(i)?'♥':'·'}</b></div>`).join('')}</div>`;
+ return cab(DIA[n-1],'Pele e cabelo')+verso()+`<button class="cheio" data-p="fecharbel">‹ Voltar ao Corpo</button>`
+ +(k<'2027-01-25'?'<div class="card"><div class="nota">Entra no plano a 25 de janeiro. Podes ir experimentando, um produto de cada vez.</div></div>':'')
+ +`<div class="card"><h2>De manhã</h2>${lista(B.manha)}${bt('m','Fiz a da manhã')}</div>`
+ +`<div class="card"><h2>À noite</h2>${lista(B.noite)}${B.extra[n]?`<div class="nota"><b>Hoje também:</b> ${esc(B.extra[n])}</div>`:''}${bt('n','Fiz a da noite')}</div>`
+ +`<div class="card"><h2>Cabelo esta semana</h2>${semana}<div class="nota">♥ dia de lavar</div></div>`
+ +`<div class="card"><h2>${lava?'Hoje lavas o cabelo':'Hoje não é dia de lavar'}</h2>${lava?lista((B.cabelo.antes[n]?[B.cabelo.antes[n]]:[]).concat(B.cabelo.base.map(q=>q.startsWith('Amaciador')&&B.cabelo.troca[n]?B.cabelo.troca[n]:q)))+bt('c','Cabelo tratado'):'<div class="nota">Deixa o cabelo descansar.</div>'}</div>`
+ +sec('dicas','Para não esquecer','Cuidados',B.dicas.map(q=>`<div class="sep">${esc(q)}</div>`).join(''))}
+const vCorpoBase=vCorpo;
+vCorpo=()=>!D.beleza?vCorpoBase():V.bel?vBeleza():vCorpoBase().replace('<div class="card">',m=>'<button class="cheio" data-p="abrirbel">O meu plano de pele e cabelo</button>'+m);
+document.addEventListener('click',e=>{if(e.target.closest('[data-a="aba"]'))V.bel=false},true);
 arrumar();
 desenhar();
