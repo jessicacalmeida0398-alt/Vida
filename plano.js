@@ -3,8 +3,8 @@ const FASES=[
  {n:1,nome:'Começar',de:'2027-01-04',ids:['dev','gastos','treino'],txt:'Devocional, apontar gastos e treinar se der'},
  {n:2,nome:'Rotina',de:'2027-01-25',ids:['s3','s4','s0','pont','msg','skin','cabelo'],txt:'Horários, pontualidade, mensagens, pele, cabelo e os primeiros estudos'},
  {n:3,nome:'Crescer',de:'2027-03-01',ids:['linhas','eu'],txt:'Tempo para mim; mais temas de estudo e negócios'}];
-const ESTUDO={2:{1:null,2:'ing',3:'ler',4:'ing',5:'cur',6:null,7:'ler'},3:{1:'din',2:'ing',3:'ler',4:'ing',5:'cur',6:'ig',7:'ler'}};
-const NOMES={ing:'Inglês',ler:'Leitura',din:'Dinheiro',cur:'Curiosidade',ig:'Negócios'};
+const ESTUDO={2:{1:null,2:'ing',3:'ler',4:'ing',5:'cur',6:'ig',7:'ler'},3:{1:'din',2:'ing',3:'ler',4:'ing',5:'cur',6:'ig',7:'ler'}};
+const NOMES={ing:'Inglês',ler:'Leitura',din:'Dinheiro',cur:'Curiosidade',ig:'Instagram e negócios'};
 const HAB={ing:'ing',ler:'ler',din:null,cur:'cur',ig:'insta'};
 function arrumar(){D.plano=Object.assign({adiar:{},estudo:{}},D.plano);
  D.agenda=D.agenda.filter(e=>!String(e.t).startsWith('Estudo 20 min'));

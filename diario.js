@@ -129,3 +129,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-u="delam"]
  x.falta=arred(x.falta+a.v);x.am=x.am.filter(q=>q!==a);guardar();desenhar()});
 desenhar();
 })();
+/* PROTEÇÃO: arruma dados antigos e mostra o erro em vez de não fazer nada */
+(()=>{
+const antes=desenhar;
+desenhar=()=>{try{sarar();antes()}catch(e){console.error(e);
+ $('#app').innerHTML=`<div class="card"><h2>Algo correu mal</h2><div>Tira uma captura deste ecrã e manda ao Claude. Os teus dados estão guardados.</div><div class="nota">${esc(V.aba+': '+e.message)}</div></div>`}};
+desenhar();})();

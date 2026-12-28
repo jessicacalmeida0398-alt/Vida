@@ -7,6 +7,13 @@ const vazio=()=>({v:1,visao:'',habitos:[],dias:{},agenda:[],semanas:{},meses:{},
   excecoes:{},gastos:[],dividas:[],desejos:[],fechados:{}}});
 let D=vazio();
 try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){alert('Não consegui ler os dados guardados.')}
+function sarar(){const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),lista=v=>Array.isArray(v)?v:[],hj=new Date().toISOString().slice(0,10);
+const L=D.lei=obj(D.lei)?D.lei:{};L.atual=typeof L.atual==='string'?L.atual:'';L.pagina=L.pagina||'';
+ L.seguinte=lista(L.seguinte).filter(Boolean).map(q=>typeof q==='string'?q:q.n||q.t||'').filter(Boolean);
+ L.lidos=lista(L.lidos).filter(Boolean).map(q=>typeof q==='string'?{n:q,d:hj,o:''}:{n:q.n||q.t||'',d:/^\d{4}-\d\d-\d\d$/.test(q.d)?q.d:hj,o:q.o||''});
+ L.sessoes=obj(L.sessoes)?L.sessoes:{};
+ D.dias=obj(D.dias)?D.dias:{};for(const k in D.dias){const x=obj(D.dias[k])?D.dias[k]:(D.dias[k]={});x.h=obj(x.h)?x.h:{};x.dev=obj(x.dev)?x.dev:{};x.prio=Array.isArray(x.prio)?x.prio:[{t:''},{t:''},{t:''}]}}
+sarar();
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Não há espaço para guardar. Faz uma cópia e remove o quadro.')}}
 
 const $=s=>document.querySelector(s);
