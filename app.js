@@ -12,6 +12,7 @@ const L=D.lei=obj(D.lei)?D.lei:{};L.atual=typeof L.atual==='string'?L.atual:'';L
  L.seguinte=lista(L.seguinte).filter(Boolean).map(q=>typeof q==='string'?q:q.n||q.t||'').filter(Boolean);
  L.lidos=lista(L.lidos).filter(Boolean).map(q=>typeof q==='string'?{n:q,d:hj,o:''}:{n:q.n||q.t||'',d:/^\d{4}-\d\d-\d\d$/.test(q.d)?q.d:hj,o:q.o||''});
  L.sessoes=obj(L.sessoes)?L.sessoes:{};
+ D.agenda=lista(D.agenda).filter(obj);D.agenda.forEach(q=>{if(typeof q.t!=='string')q.t=String(q.t||'')});D.habitos=lista(D.habitos).filter(obj);
  D.dias=obj(D.dias)?D.dias:{};for(const k in D.dias){const x=obj(D.dias[k])?D.dias[k]:(D.dias[k]={});x.h=obj(x.h)?x.h:{};x.dev=obj(x.dev)?x.dev:{};x.prio=Array.isArray(x.prio)?x.prio:[{t:''},{t:''},{t:''}]}}
 sarar();
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Não há espaço para guardar. Faz uma cópia e remove o quadro.')}}
@@ -125,7 +126,9 @@ function vDinheiro(){const d=D.din;if(!V.dmes)V.dmes=hoje().slice(0,7)<d.inicio?
  +sec('hist','Meses anteriores','O histórico, mês a mês',(()=>{const ult=V.dmes>hoje().slice(0,7)?V.dmes:hoje().slice(0,7);let o='';for(let k=ult;d.inicio&&k>=d.inicio;k=mesMais(k,-1)){const q=contas(k);o+=`<div class="sep"><b>${nomeMes(k)}</b><div class="nota">Recebi ${eur(q.rec)} · Fixas ${eur(q.fix)} · Gastei ${eur(q.gasto)} · ${d.fechados[k]?'Poupei '+eur(d.fechados[k].total):'Poupanças por somar'}</div></div>`}return o||'<div class="nota">Aparece aqui.</div>'})())}
 
 function desenhar(){document.body.className=['planner','leitura','corpo'].includes(V.aba)?'parede':'creme';
- $('#app').innerHTML=V.aba==='planner'?({hoje:vHoje,semana:vSemana,mes:vMes,ano:vAno,plano:vPlano})[V.sub]():({dinheiro:vDinheiro,corpo:vCorpo,aprender:vAprender,leitura:vLeitura})[V.aba]();
+ try{sarar();
+ $('#app').innerHTML=V.aba==='planner'?({hoje:vHoje,semana:vSemana,mes:vMes,ano:vAno,plano:vPlano})[V.sub]():({dinheiro:vDinheiro,corpo:vCorpo,aprender:vAprender,leitura:vLeitura})[V.aba]()
+ }catch(e){console.error(e);$('#app').innerHTML=`<div class="card"><h2>Algo correu mal</h2><div>Tira uma captura deste ecrã e manda ao Claude. Os teus dados estão guardados.</div><div class="nota" style="overflow-wrap:anywhere">${esc(V.aba+' '+V.sub+': '+e.message+' | '+String(e.stack||'').split('\n').slice(0,3).join(' | ').replace(/https?:\/\/[^ )|]*\//g,''))}</div></div>`}
  $('#nav').innerHTML=[['planner','Planner'],['aprender','Aprender'],['leitura','Leitura'],['dinheiro','Dinheiro'],['corpo','Corpo']].map(([k,n])=>`<button class="${V.aba===k?'on':''}" data-a="aba" data-k="${k}">${n}</button>`).join('')}
 function ir(){desenhar();scrollTo(0,0)}
 
