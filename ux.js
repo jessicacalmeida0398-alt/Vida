@@ -12,7 +12,7 @@ const blocos=html=>{const t=document.createElement('template');t.innerHTML=html;
 
 /* HOJE */
 const HABITO=[[/^Acordar/,'s3'],[/^Devocional/,'dev'],[/^Treino/,'treino'],[/^Deitar/,'s4'],[/^Sair/,'pont'],[/mensagens/,'msg'],[/^Sem ecrãs/,'s5']];
-const SO_INFO=/^(Trabalho|Jantar|Almoço|Amiga|Sexta|No caminho|Tempo para mim|Domingo de lazer|Arranjar|Feriado)/;
+const SO_INFO=/^(Trabalho|Jantar|Almoço|No caminho|Tempo para mim|Domingo de lazer|Arranjar|Feriado)/;
 const habDe=t=>(HABITO.find(([r])=>r.test(t))||[])[1];
 const periodoDia=(h,t)=>!h?(/Deitar/.test(t)?'Noite':'Neste dia'):h<'12:00'?'Manhã':h<'19:00'?'Tarde':'Noite';
 function itens(k){const x=verDia(k),ag=x.ag||{},fase=faseEm(k),ids=idsAte(fase),temHab=i=>ids.includes(i)&&D.habitos.some(h=>h.id===i),L=[],usados=new Set();
@@ -113,9 +113,9 @@ vAprender=()=>{const t=V.tab.apr||'lin',m=mesPlano(),s=semanaMes(),k=fim(hoje())
   c=card(`Esta semana · ${data(a).getDate()} a ${dd(mais(a,6))}`,`<div class="grande" style="font-size:22px">${tema}</div>${k<'2027-01-25'?'<div class="nota">O estudo começa a 25 de janeiro. Podes espreitar.</div>':''}<div class="sep"><b>Terça, ${dd(mais(a,1))}: falar</b><div>Lê cada frase em voz alta 3 vezes. Depois diz sem olhar.</div></div><div class="sep"><b>Quinta, ${dd(mais(a,3))}: escrever</b><div>Copia as frases e inventa uma tua.</div></div>${q?`<h3>Frases</h3>${q[1].map(f=>`<div>${f}</div>`).join('')}${q[2]?`<div class="nota">Palavras: ${q[2]}</div>`:''}`:''}${feitaB('ing-'+m+'-'+s)}`)
   +sec('pal','As minhas palavras','Palavra = significado',listaA('palavras','Palavra = significado'))
   +sec('ging','Para consultar','Guia, temas do ano e exercícios',BLOCOS.map(b=>`<div class="sep"><b>${b[0]}</b><div class="nota">${b[1]}</div></div>`).join('')+GUIA.ing+GUIA.provas)}
- if(t==='con'){const mm=Math.max(2,m);
-  c=card('Curiosidades de '+MES[mm].toLowerCase(),'<div class="nota">Uma por sexta-feira, a partir de março.</div>'+diasDe(mm,5).slice(0,4).map((d,i)=>`<div class="sep"><b>Sexta, ${dd(d)}</b><div>${CUR[mm][i]}</div>${feitaB('cur-'+mm+'-'+i)}</div>`).join('')+'<div class="nota">Vê 10 minutos, escreve 3 linhas e conta a alguém.</div>')
-  +card('Dinheiro · às segundas',`<b>${TEMAS[mm]}</b><div class="nota">Lê ou ouve 10 minutos e escreve o que percebeste.</div>`)
+ if(t==='con'){const mm=hoje()<'2027-01-25'?0:m,sextas=diasDe(mm,5).filter(d=>d>='2027-01-25');
+  c=card('Curiosidades de '+MES[mm].toLowerCase(),'<div class="nota">Uma por sexta-feira, desde 25 de janeiro.</div>'+sextas.map(d=>[d,Math.min(3,Math.floor((data(d).getDate()-1)/7))]).filter(([,i],n,l)=>l.findIndex(q=>q[1]===i)===n).map(([d,i])=>`<div class="sep"><b>Sexta, ${dd(d)}</b><div>${CUR[mm][i]}</div>${feitaB('cur-'+mm+'-'+i)}</div>`).join('')+'<div class="nota">Vê 10 minutos, escreve 3 linhas e conta a alguém.</div>')
+  +card('Dinheiro · às segundas',`<b>${TEMAS[mm]}</b><div class="nota">${mm<2?'Começa em março. ':''}Lê ou ouve 10 minutos e escreve o que percebeste.</div>`)
   +sec('notas','O que aprendi','As minhas notas',listaA('notas','Nova nota',true))
   +sec('gcon','Para consultar','O ano todo',CUR.map((w,i)=>`<h3>${MES[i]}</h3><div class="nota">${w.join('<br>')}</div>`).join('')+GUIA.con+GUIA.ano,false)}
  if(t==='ig')c=diasDe(2,6).map((d,i)=>{const l=INSTA[i];return abre('ig'+i,`Sábado, ${dd(d)}`,l[0],`<div><b>O que é:</b> ${l[1]}</div><b>Faz assim:</b>${l[2].map((q,n)=>`<div>${n+1}. ${q}</div>`).join('')}<div class="nota">Exemplo: ${l[3]}</div>${feitaB('ig-'+i)}`,i===0)}).join('')

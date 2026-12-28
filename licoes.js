@@ -71,5 +71,5 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-a="aba"],[data-
   if(k===hoje()){on?D.plano.estudo[k]=1:delete D.plano.estudo[k];if(D.habitos.some(h=>h.id==='ing')){const x=dia(k);on?x.h.ing=1:delete x.h.ing}}
   guardar();desenhar()}});
 document.addEventListener('input',e=>{if(e.target.dataset.ui!=='frase')return;D.apr.frases=D.apr.frases||{};D.apr.frases[e.target.dataset.k]=e.target.value;guardar()});
-desenhar();
+arrumar();desenhar();
 })();

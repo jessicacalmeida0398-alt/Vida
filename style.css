@@ -65,3 +65,5 @@ html:not(.editar) button.x{display:none}
 #janela{display:none;position:fixed;inset:0;background:#0007;z-index:9;align-items:center;justify-content:center;padding:20px}
 #janela.ver{display:flex}#janela .card{width:100%;max-width:360px}
 #app>.linha>button:not(.cheio){background:#fff}
+.como{background:#eef0e8;border-radius:12px;padding:10px;line-height:1.5}
+#app>.chips button:not(.on){background:#fff}
