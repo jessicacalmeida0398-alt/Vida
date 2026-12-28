@@ -21,14 +21,16 @@ function sinto(k){const x=verDia(k),s=x.sinto||{};
 
 /* HOJE: oração da noite, sentimentos e lembretes de resumo */
 const ORN=['Obrigada por…','Perdoa-me por…','Ajuda-me em…','Cuida de…'];
+/* o Safari do iPhone não deixa usar outerHTML no primeiro nível de um template */
+const frag=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content};
 const hojeAntes=vHoje;
 vHoje=()=>{if(V.licao)return hojeAntes();const k=uxDia(),t=document.createElement('template');t.innerHTML=hojeAntes();const r=t.content;
  r.querySelectorAll('.it b').forEach(b=>{if(/^Sem ecrãs, skincare/.test(b.textContent))b.textContent='Sem ecrãs, pele e leitura';if(b.textContent==='Sem ecrãs e orar')b.textContent='Sem ecrãs'});
  const deitar=[...r.querySelectorAll('.it')].find(e=>/^Deitar/.test(e.querySelector('b').textContent));
  if(deitar){const ok=!!(verDia(k).ag||{}).orar;deitar.insertAdjacentHTML('beforebegin',`<div class="it${ok?' feito':''}"><button class="bola${ok?' on':''}" data-u="tick" data-id="orar" data-h="" data-b="" aria-label="Orar à noite">${ok?'✓':''}</button><div><small>depois de largar o telemóvel</small><b>Orar à noite</b><details data-sec="orn" ${V.abertos.orn?'open':''}><summary>Ver os 4 passos</summary><div>${ORN.map((q,i)=>`<div>${i+1}. ${q}</div>`).join('')}</div></details></div></div>`)}
- const n=r.querySelector('details[data-sec="noite"]');if(n)n.outerHTML=sinto(k);
+ const n=r.querySelector('details[data-sec="noite"]');if(n)n.replaceWith(frag(sinto(k)));
  const fimMes=mais(k,1).slice(0,7)!==k.slice(0,7),dom=dow(data(k))===7;
- if(k>=FASES[0].de&&(dom||fimMes)){const a=r.querySelector('.card .barra');if(a)a.closest('.card').insertAdjacentHTML('beforebegin',(dom?'<button class="cheio" data-u="iresumo" data-k="s">Fazer o resumo da semana</button>':'')+(fimMes?'<button class="cheio" data-u="iareas">Fazer o balanço do mês</button>':''))}
+ if(k>=FASES[0].de&&(dom||fimMes)){const a=r.querySelector('.card .barra');if(a)a.closest('.card').before(frag((dom?'<button class="cheio" data-u="iresumo" data-k="s">Fazer o resumo da semana</button>':'')+(fimMes?'<button class="cheio" data-u="iareas">Fazer o balanço do mês</button>':'')))}
  const d=document.createElement('div');d.appendChild(r);return d.innerHTML};
 
 /* LEITURA: diário e resumo */
@@ -54,7 +56,7 @@ function resumo(){const tipo=V.rt||'s',n=V.rn||0,base=hoje()<FASES[0].de?FASES[0
 const leiAntes=vLeitura;
 vLeitura=()=>{const t=V.tab.lei||'livro';
  if(t==='dia'||t==='res')return cab('Devagar e sempre','Leitura')+verso()+abasL()+(t==='dia'?diario():resumo());
- const h=document.createElement('template');h.innerHTML=leiAntes();const a=h.content.querySelector('.abas');if(a)a.outerHTML=abasL();
+ const h=document.createElement('template');h.innerHTML=leiAntes();const a=h.content.querySelector('.abas');if(a)a.replaceWith(frag(abasL()));
  const d=document.createElement('div');d.appendChild(h.content);return d.innerHTML.replace('<summary>O meu devocional<',`<summary>Hoje · ${DIA[dow(data(hoje()))-1].toLowerCase()}, ${dd(hoje())}<`)+(t==='livro'?card('Hoje',ideia(hoje())):'')};
 
 /* PROGRESSO POR ÁREAS */
