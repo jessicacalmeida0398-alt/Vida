@@ -55,6 +55,7 @@ function vPlano(){const k=hoje(),atual=faseEm(k);
  +sec('pest','O que estudo','Um tema por dia, 20 minutos',tab+'<div class="nota">Começa na fase 2.</div>')
  +sec('pdia','A minha semana','Horários dia a dia',dias)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p,k=b.dataset.k,h=hoje();
+ if(a==='resumo'){V.dres=!V.dres;guardar();desenhar();return scrollTo(0,0)}
  if(a==='adiar')D.plano.adiar[k]=(D.plano.adiar[k]||0)+1;
  if(a==='anular')delete D.plano.adiar[k];
  if(a==='paguei'){const c=D.din.cartao,x=D.din.dividas.find(q=>q.n==='Cartão de crédito'),on=!c.pagos[k];on?c.pagos[k]=1:delete c.pagos[k];if(x)x.falta=Math.max(0,Math.round((x.falta+(on?-1:1)*c.meses[k].v)*100)/100)}
@@ -77,6 +78,26 @@ function juntar(u){if(!D.habitos.length)return alert('Carrega primeiro os teus d
 function cartaoCartao(){const c=D.din.cartao;if(!c)return'';
  return `<div class="card"><h2>Pagar o cartão</h2>${Object.entries(c.meses).map(([m,q])=>`<div class="linha sep"><span style="flex:1"><b>${nomeMes(m)} · ${eur(q.v)}</b><br><span class="nota">${esc(q.txt)}</span></span><button class="${c.pagos[m]?'on':''}" data-p="paguei" data-k="${m}">${c.pagos[m]?'Pago ✓':'Paguei'}</button></div>`).join('')}<div class="nota">Falta pagar: <b>${eur(Math.max(0,c.meses&&Object.entries(c.meses).reduce((s,[m,q])=>s+(c.pagos[m]?0:q.v),0)))}</b>. Enquanto pagas, o cartão fica em casa.</div></div>`}
 const vDinheiroBase=vDinheiro;
-vDinheiro=()=>vDinheiroBase().replace('<div class="card"><h2>O meu mês',()=>cartaoCartao()+'<div class="card"><h2>O meu mês');
+const barraDin=(v,t)=>`<div style="height:12px;border-radius:6px;background:#e8e6da;overflow:hidden;margin:6px 0"><div style="height:100%;width:${t>0?Math.min(100,Math.max(0,v/t*100)):0}%;background:#51663f"></div></div>`;
+const par=(a,b)=>`<div class="linha sep"><span>${a}</span><b style="white-space:nowrap">${b}</b></div>`;
+function vResumo(){const d=D.din,h=hoje().slice(0,7),m=h<d.inicio?d.inicio:h,c=contas(m),
+  viver=d.viver.reduce((s,p)=>s+c.plano[p.id],0),resta=viver-c.gasto,saldo=d.poupar.reduce((s,p)=>s+p.saldo,0);
+ let card='';if(d.cartao){const l=Object.entries(d.cartao.meses),tot=l.reduce((s,[,q])=>s+q.v,0),pago=l.reduce((s,[k,q])=>s+(d.cartao.pagos[k]?q.v:0),0),falta=Math.max(0,tot-pago),prox=l.find(([k])=>!d.cartao.pagos[k]);
+  card=`<div class="card"><h2>Cartão</h2><div class="grande">${falta<0.005?'Pago ✓':eur(falta)}</div>${barraDin(pago,tot)}<div class="nota">Pagaste ${eur(pago)} de ${eur(tot)}.${prox?` A seguir: ${eur(prox[1].v)} em ${nomeMes(prox[0]).toLowerCase()}. Acaba em ${nomeMes(l[l.length-1][0]).toLowerCase()}.`:''}</div></div>`}
+ const maior=Math.max(1,...d.poupar.map(p=>p.saldo));
+ let ac=saldo;const prox6=Array.from({length:6},(_,i)=>{const k=mesMais(m,i),q=contas(k);if(!d.fechados[k])ac+=q.poupado;
+  return `<div class="linha sep"><span style="flex:1"><b>${nomeMes(k)}</b><br><span class="nota">Para gastar ${eur(q.disp-q.poupado)} · Poupo ${eur(q.poupado)}</span></span><span style="text-align:right;white-space:nowrap"><b>${eur(ac)}</b><br><span class="nota">guardados</span></span></div>`}).join('');
+ const dividas=d.dividas.filter(x=>x.nome!=='Cartão de crédito'&&x.n!=='Cartão de crédito');
+ return cab(nomeMes(m),'Resumo')+verso()+`<button class="cheio" data-p="resumo">‹ Voltar ao Dinheiro</button>`
+ +`<div class="card"><h2>Ainda posso gastar</h2><div class="grande">${eur(resta)}</div>${barraDin(resta,viver)}<div class="nota">Gastei ${eur(c.gasto)} de ${eur(viver)}.</div></div>`
+ +`<div class="card"><h2>O meu mês</h2>${par('Recebo',eur(c.rec))}${par('Despesas fixas','− '+eur(c.fix))}${par('Para poupar','− '+eur(c.poupado))}${par('Para gastar',eur(viver))}</div>`
+ +card
+ +`<div class="card"><h2>Poupanças</h2><div class="grande">${eur(saldo)}</div>${d.poupar.filter(p=>p.saldo||c.plano[p.id]).map(p=>`<div class="linha"><span>${esc(p.n)}</span><b>${eur(p.saldo)}</b></div>${barraDin(p.saldo,maior)}`).join('')}</div>`
+ +(dividas.length?`<div class="card"><h2>Outras dívidas</h2>${dividas.map(x=>par(esc(x.n),x.falta?eur(x.falta):'por preencher')).join('')}</div>`:'')
+ +`<div class="card"><h2>Os próximos 6 meses</h2>${prox6}<div class="nota">Estimativa, se cumprires o plano.</div></div>`}
+vDinheiro=()=>V.dres?vResumo():vDinheiroBase()
+ .replace('<div class="card">',()=>'<button class="cheio" data-p="resumo">Ver o meu resumo</button><div class="card">')
+ .replace('<details',()=>cartaoCartao()+'<details');
+document.addEventListener('click',e=>{if(e.target.closest('[data-a="aba"]'))V.dres=false},true);
 arrumar();
 desenhar();
