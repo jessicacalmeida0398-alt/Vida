@@ -1,0 +1,48 @@
+@font-face{font-family:Mont;font-weight:300;src:url(m300.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Mont;font-weight:400;src:url(m400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Mont;font-weight:500;src:url(m500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Mont;font-weight:600;src:url(m600.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#6F8362}
+body{margin:0;font-family:Mont,system-ui,sans-serif;color:#2C3329;font-size:14px;min-height:100vh}
+body.creme{background:#F6F2E9}
+body.parede{background:#6F8362 url(fundo.jpg) repeat;background-size:400px}
+main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 90px);display:flex;flex-direction:column;gap:14px}
+header{text-align:center}header small{font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+h1{margin:6px 0 0;font-weight:300;font-size:32px;letter-spacing:.16em;text-transform:uppercase;color:#4F6346}
+.parede header,.parede h1{color:#F6EFDD}
+.verso{background:#EFEADB url(coracoes.svg);background-size:39px 34px;border-radius:24px;padding:14px;text-align:center;color:#3F5037}
+.verso div{background:#FBF9F3;border-radius:14px;padding:14px 16px;line-height:1.5;font-size:13px}
+.verso b{display:block;font-size:22px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.verso small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin-top:6px}
+.card,details{background:#fff;border-radius:20px}
+.card{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+details{padding:0 18px}summary{cursor:pointer;padding:15px 0;font-weight:600;color:#4F6346}
+summary small{display:block;font-weight:400;font-size:12px;color:#5B6255;margin:3px 0 0 17px}
+details>div{display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#4F6346}
+h3{margin:8px 0 0;font-size:13px;font-weight:600;color:#4F6346}
+input,textarea,select{font:inherit;font-size:16px;color:inherit;border:1px solid #D3DCCB;border-radius:12px;background:#fff;padding:10px;width:100%;min-width:0}
+textarea{resize:vertical}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#4F6346;padding:0}
+button{font:inherit;font-size:13px;min-height:44px;border-radius:22px;border:1px solid #4F6346;background:transparent;color:#4F6346;padding:0 16px;cursor:pointer}
+button.cheio,button.on{background:#4F6346;color:#fff}
+button.x{border:0;min-height:36px;padding:0 6px;font-size:18px;color:#83997A;flex:none}
+.abas{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:26px;padding:4px}
+.abas button{border:0;padding:0}
+.linha{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sep{border-bottom:1px solid #EEF0E7;padding-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-color:#D3DCCB;color:#2C3329}.chips button.on{color:#fff}
+.barra{height:7px;border-radius:4px;background:#EEF0E7;overflow:hidden;margin-top:5px}.barra i{display:block;height:100%;background:#4F6346}
+.grelha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pote{background:#EEF0E7;border-top:3px solid #83997A;border-radius:12px;padding:12px;font-size:12px}
+.pote b{display:block;font-size:18px;font-weight:500;margin-top:4px}
+.grande{text-align:center;font-size:36px;font-weight:300;color:#4F6346}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal button{border:0;padding:0;min-height:40px;border-radius:20px;color:#2C3329;position:relative}
+.cal button.on{color:#fff}.cal button.ha::after{content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;border-radius:2px;background:#83997A}
+.nota{font-size:12px;color:#5B6255}
+.quadro{width:100%;border-radius:12px;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;padding:4px 8px env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;min-height:52px}
+nav button.on{background:#fff;color:#4F6346;font-weight:600;border-top:2px solid #4F6346}
