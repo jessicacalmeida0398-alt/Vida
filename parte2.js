@@ -127,4 +127,3 @@ document.addEventListener('submit',e=>{const f=e.target,z=f.dataset.z;if(!z)retu
  if(z==='exame')C.exames.push(q.n); if(z==='med')C.meds.push(q.n); if(z==='livro')D.lei.seguinte.push(q.n);
  if(z==='apr')D.apr[f.dataset.l].push({id:uid(),t:q.t,d:hoje()});
  guardar();desenhar()});
-desenhar();

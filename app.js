@@ -35,7 +35,7 @@ const verso=(big)=>{const n=Math.floor((data(hoje())-data('2027-01-01'))/864e5);
 const abas=()=>`<div class="abas">${[['hoje','Hoje'],['semana','Semana'],['mes','Mês'],['ano','Ano']].map(([k,n])=>`<button class="${V.sub===k?'on':''}" data-a="sub" data-k="${k}">${n}</button>`).join('')}</div>`;
 
 /* compromissos e agenda */
-const eventos=k=>{const d=data(k);return D.agenda.filter(e=>e.data?e.data===k:(e.dias||[]).includes(dow(d))&&(!e.desde||k>=e.desde)).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))};
+const eventos=k=>{const d=data(k);return D.agenda.filter(e=>e.data?e.data===k:(e.dias||[]).includes(dow(d))&&(!e.desde||k>=e.desde)&&!(e.t==='Treino'&&dow(d)===1&&k<'2027-01-25')).map(e=>e.t==='Treino'&&!e.hora&&dow(d)!==6?{...e,hora:'18:15'}:e).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))};
 const listaEv=(k,apagar)=>eventos(k).map(e=>`<div class="linha sep"><span><b>${esc(e.hora||'')}</b> ${esc(e.t)}</span>${apagar?`<button class="x" data-a="delEv" data-id="${e.id}" aria-label="Apagar">×</button>`:''}</div>`).join('')||'<div class="nota">Nada marcado.</div>';
 const novoEv=k=>`<form data-f="ev" data-k="${k}" style="display:flex;flex-direction:column;gap:8px"><input name="t" placeholder="O que é" required><div class="linha"><input name="hora" type="time" aria-label="Hora"><select name="rep" aria-label="Repetir"><option value="">Só neste dia</option><option value="sem">Todas as semanas</option><option value="todos">Todos os dias</option></select></div><button>Adicionar</button></form>`;
 
@@ -118,7 +118,7 @@ function vDinheiro(){const d=D.din;if(!V.dmes)V.dmes=hoje().slice(0,7)<d.inicio?
  +sec('hist','Meses anteriores','O histórico, mês a mês',(()=>{const ult=V.dmes>hoje().slice(0,7)?V.dmes:hoje().slice(0,7);let o='';for(let k=ult;d.inicio&&k>=d.inicio;k=mesMais(k,-1)){const q=contas(k);o+=`<div class="sep"><b>${nomeMes(k)}</b><div class="nota">Recebi ${eur(q.rec)} · Fixas ${eur(q.fix)} · Gastei ${eur(q.gasto)} · ${d.fechados[k]?'Poupei '+eur(d.fechados[k].total):'Poupanças por somar'}</div></div>`}return o||'<div class="nota">Aparece aqui.</div>'})())}
 
 function desenhar(){document.body.className=['planner','leitura','corpo'].includes(V.aba)?'parede':'creme';
- $('#app').innerHTML=V.aba==='planner'?({hoje:vHoje,semana:vSemana,mes:vMes,ano:vAno})[V.sub]():({dinheiro:vDinheiro,corpo:vCorpo,aprender:vAprender,leitura:vLeitura})[V.aba]();
+ $('#app').innerHTML=V.aba==='planner'?({hoje:vHoje,semana:vSemana,mes:vMes,ano:vAno,plano:vPlano})[V.sub]():({dinheiro:vDinheiro,corpo:vCorpo,aprender:vAprender,leitura:vLeitura})[V.aba]();
  $('#nav').innerHTML=[['planner','Planner'],['aprender','Aprender'],['leitura','Leitura'],['dinheiro','Dinheiro'],['corpo','Corpo']].map(([k,n])=>`<button class="${V.aba===k?'on':''}" data-a="aba" data-k="${k}">${n}</button>`).join('')}
 function ir(){desenhar();scrollTo(0,0)}
 
@@ -126,9 +126,9 @@ async function exportar(){const nome='a-minha-vida-'+hoje()+'.json',f=new File([
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('#ficheiro').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const n=JSON.parse(await f.text());if(n.v!==1||!n.din||!Array.isArray(n.habitos))throw 0;
+ try{const n=JSON.parse(await f.text());if(n.atualizar)return juntar(n);if(n.v!==1||!n.din||!Array.isArray(n.habitos))throw 0;
   if((D.habitos.length||Object.keys(D.dias).length)&&!confirm('Substituir o que está neste aparelho por esta cópia?'))return;
-  D=n;completar();guardar();V.dmes='';ir()}catch(x){alert('Este ficheiro não é uma cópia desta app.')}});
+  D=n;completar();arrumar();guardar();V.dmes='';ir()}catch(x){alert('Este ficheiro não é uma cópia desta app.')}});
 $('#foto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
  img.onload=()=>{const w=Math.min(1200,img.width),c=document.createElement('canvas');c.width=w;c.height=img.height*w/img.width;c.getContext('2d').drawImage(img,0,0,c.width,c.height);D.quadro=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);guardar();desenhar()};img.src=u});
 
