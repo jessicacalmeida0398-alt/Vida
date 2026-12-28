@@ -46,3 +46,8 @@ button.x{border:0;min-height:36px;padding:0 6px;font-size:18px;color:#83997A;fle
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;padding:4px 8px env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;border-radius:0;min-height:52px}
 nav button.on{background:#fff;color:#4F6346;font-weight:600;border-top:2px solid #4F6346}
+nav button{padding:0;font-size:12px}
+#app label{display:block}
+.cal .d{display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:18px}
+.cal .per,.leg .per{background:#4F6346;color:#fff}.cal .prev,.leg .prev{background:#D3DCCB}.cal .fer,.leg .fer{background:#EEF0E7;box-shadow:inset 0 0 0 1px #83997A}.cal .ovu,.leg .ovu{background:#A9BA9F}.cal .hj{font-weight:600;text-decoration:underline}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin:0 4px 0 10px}
