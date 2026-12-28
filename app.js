@@ -35,7 +35,7 @@ const verso=(big)=>{const n=Math.floor((data(hoje())-data('2027-01-01'))/864e5);
 const abas=()=>`<div class="abas">${[['hoje','Hoje'],['semana','Semana'],['mes','Mês'],['ano','Ano']].map(([k,n])=>`<button class="${V.sub===k?'on':''}" data-a="sub" data-k="${k}">${n}</button>`).join('')}</div>`;
 
 /* compromissos e agenda */
-const eventos=k=>{const d=data(k);return D.agenda.filter(e=>e.data?e.data===k:(e.dias||[]).includes(dow(d))&&(!e.desde||k>=e.desde)&&!(e.t==='Treino'&&dow(d)===1&&k<'2027-01-25')).map(e=>e.t==='Treino'&&!e.hora&&dow(d)!==6?{...e,hora:'18:15'}:e).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))};
+const eventos=k=>{const d=data(k);return D.agenda.filter(e=>!(e.exc||[]).includes(k)&&!(e.ate&&k>e.ate)).filter(e=>e.data?e.data===k:(e.dias||[]).includes(dow(d))&&(!e.desde||k>=e.desde)&&!(e.t==='Treino'&&dow(d)===1&&k<'2027-01-25')).map(e=>e.t==='Treino'&&!e.hora&&dow(d)!==6?{...e,hora:'18:15'}:e).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))};
 const listaEv=(k,apagar)=>eventos(k).map(e=>`<div class="linha sep"><span><b>${esc(e.hora||'')}</b> ${esc(e.t)}</span>${apagar?`<button class="x" data-a="delEv" data-id="${e.id}" aria-label="Apagar">×</button>`:''}</div>`).join('')||'<div class="nota">Nada marcado.</div>';
 const novoEv=k=>`<form data-f="ev" data-k="${k}" style="display:flex;flex-direction:column;gap:8px"><input name="t" placeholder="O que é" required><div class="linha"><input name="hora" type="time" aria-label="Hora"><select name="rep" aria-label="Repetir"><option value="">Só neste dia</option><option value="sem">Todas as semanas</option><option value="todos">Todos os dias</option></select></div><button>Adicionar</button></form>`;
 
